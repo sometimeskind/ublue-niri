@@ -4,7 +4,7 @@ COPY build_files /
 COPY system_files /system_files
 
 # Base Image — Universal Blue base-main (DE-less; niri is the only session)
-FROM ghcr.io/ublue-os/base-main:latest@sha256:1b4e1d59045c84ba6a2e14f8804e627b73bb9d07c55ed8af444e5b06c100b298
+FROM ghcr.io/ublue-os/base-main:latest@sha256:105bf8b48257aecd233373bccdf857d46eeceb452be11e6f714e12a5e4694c3e
 ## Other possible base images include:
 # FROM ghcr.io/ublue-os/bazzite:testing
 # FROM ghcr.io/ublue-os/aurora:stable
