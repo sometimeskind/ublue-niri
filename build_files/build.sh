@@ -252,3 +252,15 @@ systemctl --global enable dms.service
 # in and logout tears them down.
 systemctl --global enable dsearch.service
 systemctl --global enable udiskie.service
+# oo7-daemon is the Secret Service (org.freedesktop.secrets) that 1Password
+# keeps its remembered 2FA token in. It used to arrive only as niri's weak dep
+# "(oo7-portal or gnome-keyring)", so it is named here explicitly. It ships
+# disabled and with no D-Bus activation file, so nothing starts it on demand:
+# without the enable, 1Password asks for the YubiKey on every unlock ("unable
+# to save your two-factor token").
+# pam_oo7 unlocks the login keyring when you log in through the greeter:
+# /usr/lib/pam.d/greetd already carries the optional auth and session lines for
+# it. The boot-time auto-login enters no password, so it can't help there, and
+# neither can the DMS lock screen (PAM auth only, never a session).
+dnf5 install -y oo7-daemon pam_oo7
+systemctl --global enable oo7-daemon.service
