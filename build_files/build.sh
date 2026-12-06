@@ -258,5 +258,9 @@ systemctl --global enable udiskie.service
 # disabled and with no D-Bus activation file, so nothing starts it on demand:
 # without the enable, 1Password asks for the YubiKey on every unlock ("unable
 # to save your two-factor token").
-dnf5 install -y oo7-daemon
+# pam_oo7 unlocks the login keyring when you log in through the greeter:
+# /usr/lib/pam.d/greetd already carries the optional auth and session lines for
+# it. The boot-time auto-login enters no password, so it can't help there, and
+# neither can the DMS lock screen (PAM auth only, never a session).
+dnf5 install -y oo7-daemon pam_oo7
 systemctl --global enable oo7-daemon.service
