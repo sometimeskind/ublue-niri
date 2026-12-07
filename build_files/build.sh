@@ -237,6 +237,30 @@ REPO
 dnf5 install -y code
 dnf5 config-manager setopt code.enabled=0
 
+### Antigravity CLI (agy) — Google ships no RPM, only a curl|bash installer
+### (antigravity.google/cli/install.sh) that drops a self-updating binary in
+### ~/.local/bin. Bake it instead, mirroring that installer: read the latest
+### linux_amd64 manifest from its release server, verify the payload against
+### the manifest's sha512, extract the `antigravity` binary. Self-update
+### can't write to read-only /usr, so the wrapper turns it off and updates
+### ride image rebuilds (moshi-hook pattern). Skips the installer's
+### `agy install` step, which edits shell aliases/PATH per user.
+AGY_MANIFEST="$(curl -fsSL https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json)"
+AGY_URL="$(jq -er .url <<<"${AGY_MANIFEST}")"
+AGY_SHA512="$(jq -er .sha512 <<<"${AGY_MANIFEST}")"
+echo "Antigravity CLI $(jq -er .version <<<"${AGY_MANIFEST}")"
+curl -fsSL "${AGY_URL}" -o /tmp/agy.tgz
+echo "${AGY_SHA512}  /tmp/agy.tgz" | sha512sum -c -
+tar -xzf /tmp/agy.tgz -C /tmp antigravity
+install -Dm 755 /tmp/antigravity /usr/libexec/antigravity-cli/agy
+rm -f /tmp/agy.tgz /tmp/antigravity
+cat >/usr/bin/agy <<'EOF'
+#!/bin/sh
+export AGY_CLI_DISABLE_AUTO_UPDATE="${AGY_CLI_DISABLE_AUTO_UPDATE:-1}"
+exec /usr/libexec/antigravity-cli/agy "$@"
+EOF
+chmod 0755 /usr/bin/agy
+
 ### Services
 # greetd config in system_files/etc/greetd/config.toml starts dms-greeter on
 # vt1 (tuigreet stays installed as the one-line rollback).
