@@ -242,7 +242,8 @@ dnf5 config-manager setopt code.enabled=0
 ### ~/.local/bin. Bake it instead, mirroring that installer: read the latest
 ### linux_amd64 manifest from its release server, verify the payload against
 ### the manifest's sha512, extract the `antigravity` binary. Self-update
-### can't write to read-only /usr, so the wrapper turns it off and updates
+### can't write to read-only /usr, so the wrapper turns it off (documented
+### value `true`, antigravity.google/docs/cli/troubleshooting) and updates
 ### ride image rebuilds (moshi-hook pattern). Skips the installer's
 ### `agy install` step, which edits shell aliases/PATH per user.
 AGY_MANIFEST="$(curl -fsSL https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json)"
@@ -256,7 +257,7 @@ install -Dm 755 /tmp/antigravity /usr/libexec/antigravity-cli/agy
 rm -f /tmp/agy.tgz /tmp/antigravity
 cat >/usr/bin/agy <<'EOF'
 #!/bin/sh
-export AGY_CLI_DISABLE_AUTO_UPDATE="${AGY_CLI_DISABLE_AUTO_UPDATE:-1}"
+export AGY_CLI_DISABLE_AUTO_UPDATE="${AGY_CLI_DISABLE_AUTO_UPDATE:-true}"
 exec /usr/libexec/antigravity-cli/agy "$@"
 EOF
 chmod 0755 /usr/bin/agy
