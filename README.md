@@ -57,6 +57,11 @@ GitHub Actions builds daily and on push to `main`, publishing to
   installs `com.nvidia.geforcenow` from it
 - **VS Code** (Microsoft repo RPM, repo disabled after install — updates come
   with image rebuilds; extensions via the dotfiles Brewfile)
+- **Antigravity CLI** (`agy`) — Google ships only a curl|bash installer, so
+  the build fetches the latest binary from its release manifest,
+  sha512-verified. Self-update is disabled (read-only `/usr`): updates come
+  with image rebuilds. Don't run the upstream installer on top; a
+  `~/.local/bin/agy` would shadow the image's copy
 - A DMS CLI policy (`/usr/share/dms/cli-policy.json`) re-enabling `dms setup`
   on this ostree image — upstream blocks it wholesale on immutable systems;
   only the greeter's `install`/`enable`/`uninstall` stay blocked (greetd is
