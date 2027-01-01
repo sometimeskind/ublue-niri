@@ -47,7 +47,9 @@ GitHub Actions builds daily and on push to `main`, publishing to
   dotfiles Brewfile is installed rather than waiting for the next manual
   `brew bundle`. It also warns when a firewalld zone or sshd drop-in in `/etc`
   differs from the image's copy in `/usr/etc` (missing or locally edited), since
-  bootc then keeps the local file and the image's change never applies
+  bootc then keeps the local file and the image's change never applies. And it
+  warns when an update is staged but the running image is over a week old:
+  staged updates apply only on a clean shutdown
 - **make**/**stow** so the dotfiles bootstrap works before brew is installed
 - **gcc**/**gcc-c++**/**glibc-devel** — Homebrew on Linux needs a system C
   toolchain even for bottled formulae (its gcc post-install shells out to

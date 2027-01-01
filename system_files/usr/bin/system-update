@@ -69,4 +69,23 @@ etc_drift_check() {
 }
 etc_drift_check
 
+# A staged image is only applied during a clean shutdown; a flat battery or a
+# held power button discards it, and the next automatic update quietly stages
+# it again. bootc then truthfully says "No changes" while the machine keeps
+# booting an old image. Warn when one is staged and the booted one is over a
+# week old. rpm-ostree reports both without root.
+stale_boot_check() {
+    local booted age
+    booted=$(rpm-ostree status --json \
+        | jq -r 'select(any(.deployments[]; .staged)) | .deployments[] | select(.booted) | .timestamp') || return 1
+    [[ -n "$booted" ]] || return 0
+    age=$(( ($(date +%s) - booted) / 86400 ))
+    if (( age > 7 )); then
+        echo "WARNING: an update is staged, but the running image is $age days old ($(date -d "@$booted" +%F))."
+        echo "  Staged updates apply only on a clean shutdown: run systemctl reboot."
+        echo "  If this stays after a reboot: journalctl -b -1 -u ostree-finalize-staged.service"
+    fi
+}
+stale_boot_check || echo "WARNING: could not check the age of the running image."
+
 echo "system-update done. If bootc staged a new image, reboot to activate it."
